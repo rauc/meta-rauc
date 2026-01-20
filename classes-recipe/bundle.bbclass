@@ -40,6 +40,12 @@
 #   RAUC_SLOT_rootfs ?= "core-image-minimal"
 #   RAUC_SLOT_rootfs[rename] ?= "rootfs.ext4"
 #
+# To explicitly set the image 'type' in the manifest, use 'imagetype'.
+# When using this option, the filename extension can be chosen freely.
+#   RAUC_SLOT_bootloader ?= "u-boot"
+#   RAUC_SLOT_bootloader[imagetype] ?= "raw"
+#   RAUC_SLOT_bootloader[file] ?= "u-boot.bin"
+#
 # To prepend an offset to a bootloader image, set the following parameter in bytes.
 # Optionally you can use units allowed by 'dd' e.g. 'K','kB','MB'.
 # If the offset is negative, bytes will not be added, but removed.
@@ -134,7 +140,7 @@ RAUC_CASYNC_BUNDLE ??= "0"
 RAUC_BUNDLE_FORMAT ??= ""
 RAUC_BUNDLE_FORMAT[doc] = "Specifies the bundle format to be used (plain/verity)."
 
-RAUC_VARFLAGS_SLOTS = "name type fstype file hooks adaptive rename offset depends"
+RAUC_VARFLAGS_SLOTS = "name type fstype imagetype file hooks adaptive rename offset"
 RAUC_VARFLAGS_HOOKS = "file hooks"
 
 # Create dependency list from images
@@ -243,6 +249,10 @@ def write_manifest(d):
 
         slotname = slotflags.get('name', slot)
         manifest.write('[image.%s]\n' % slotname)
+
+        manifest_imagetype = slotflags.get('imagetype', None)
+        if manifest_imagetype:
+            manifest.write("type=%s\n" % manifest_imagetype)
 
         imgtype = slotflags.get('type', 'image')
 
