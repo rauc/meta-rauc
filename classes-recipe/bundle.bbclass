@@ -40,6 +40,14 @@
 #   RAUC_SLOT_rootfs ?= "core-image-minimal"
 #   RAUC_SLOT_rootfs[rename] ?= "rootfs.ext4"
 #
+# To explicitly set the image 'type' in the manifest, use 'imagetype'.
+# When using this option, the filename extension can be chosen freely.
+#   RAUC_SLOT_bootloader ?= "u-boot"
+#   RAUC_SLOT_bootloader[imagetype] ?= "raw"
+#   RAUC_SLOT_bootloader[file] ?= "u-boot.bin"
+#
+#   RAUC_SLOT_data[imagetype] ?= "emptyfs"
+#
 # To prepend an offset to a bootloader image, set the following parameter in bytes.
 # Optionally you can use units allowed by 'dd' e.g. 'K','kB','MB'.
 # If the offset is negative, bytes will not be added, but removed.
@@ -134,7 +142,7 @@ RAUC_CASYNC_BUNDLE ??= "0"
 RAUC_BUNDLE_FORMAT ??= ""
 RAUC_BUNDLE_FORMAT[doc] = "Specifies the bundle format to be used (plain/verity)."
 
-RAUC_VARFLAGS_SLOTS = "name type fstype file hooks adaptive rename offset depends"
+RAUC_VARFLAGS_SLOTS = "name type fstype imagetype file hooks adaptive rename offset"
 RAUC_VARFLAGS_HOOKS = "file hooks"
 
 # Create dependency list from images
@@ -142,6 +150,10 @@ python __anonymous() {
     for slot in (d.getVar('RAUC_BUNDLE_SLOTS') or "").split():
         slot_varflags = d.getVar('RAUC_VARFLAGS_SLOTS').split()
         slotflags = d.getVarFlags('RAUC_SLOT_%s' % slot, expand=slot_varflags) or {}
+
+        # emptyfs manifest image type doesn't support/require dependencies
+        if slotflags.get('imagetype') == 'emptyfs':
+            continue
 
         imgtype = slotflags.get('type')
         if not imgtype:
@@ -243,6 +255,13 @@ def write_manifest(d):
 
         slotname = slotflags.get('name', slot)
         manifest.write('[image.%s]\n' % slotname)
+
+        manifest_imagetype = slotflags.get('imagetype', None)
+        if manifest_imagetype:
+            manifest.write("type=%s\n" % manifest_imagetype)
+            # emptyfs image type can skip image file handling
+            if manifest_imagetype == "emptyfs":
+                continue
 
         imgtype = slotflags.get('type', 'image')
 
