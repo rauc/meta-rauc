@@ -23,9 +23,15 @@
 #   RAUC_SLOT_bootloader[type] ?= "boot"
 #
 # Additional bundle information can be set using 'RAUC_BUNDLE_COMPATIBLE',
-# 'RAUC_BUNDLE_VERSION', 'RAUC_BUNDLE_DESCRIPTION', and 'RAUC_BUNDLE_BUILD'.
+# 'RAUC_BUNDLE_VERSION', 'RAUC_BUNDLE_DESCRIPTION', 'RAUC_BUNDLE_BUILD' and
+# 'RAUC_BUNDLE_MIN_RAUC_VERSION'.
 # See https://rauc.readthedocs.io/en/latest/reference.html#update-section
 # for the meaning of the individual fields.
+#
+# 'RAUC_BUNDLE_MIN_RAUC_VERSION' sets the minimum RAUC version required to
+# install the bundle (supported since RAUC 1.14). It is unset by default:
+#
+#   RAUC_BUNDLE_MIN_RAUC_VERSION = "1.15"
 #
 # With 'RAUC_BUNDLE_SLOTS' you list the slot classes the bundle should contain
 # an image for.
@@ -188,6 +194,8 @@ RAUC_BUNDLE_COMPATIBLE[doc] = "Specifies the mandatory bundle compatible string.
 RAUC_BUNDLE_VERSION[doc] = "Specifies the bundle version string. See RAUC documentation for more details."
 RAUC_BUNDLE_DESCRIPTION[doc] = "Specifies the bundle description string. See RAUC documentation for more details."
 RAUC_BUNDLE_BUILD[doc] = "Specifies the bundle build stamp. See RAUC documentation for more details."
+RAUC_BUNDLE_MIN_RAUC_VERSION ??= ""
+RAUC_BUNDLE_MIN_RAUC_VERSION[doc] = "Specifies the minimum RAUC version required to install the bundle (min-rauc-version). Leave empty to omit it. See RAUC documentation for more details."
 
 RAUC_BUNDLE_SLOTS[doc] = "Space-separated list of slot classes to include in bundle (manifest)"
 RAUC_BUNDLE_HOOKS[doc] = "Allows to specify an additional hook executable and bundle hooks (via varflags '[file'] and ['hooks'])"
@@ -312,6 +320,8 @@ def write_manifest(d):
     manifest.write(d.expand('version=${RAUC_BUNDLE_VERSION}\n'))
     manifest.write(d.expand('description=${RAUC_BUNDLE_DESCRIPTION}\n'))
     manifest.write(d.expand('build=${RAUC_BUNDLE_BUILD}\n'))
+    if d.getVar('RAUC_BUNDLE_MIN_RAUC_VERSION'):
+        manifest.write(d.expand('min-rauc-version=${RAUC_BUNDLE_MIN_RAUC_VERSION}\n'))
     manifest.write('\n')
 
     bundle_format = d.getVar('RAUC_BUNDLE_FORMAT')
