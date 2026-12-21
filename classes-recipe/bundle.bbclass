@@ -599,7 +599,7 @@ addtask bundle after do_configure
 
 inherit deploy
 
-SSTATE_SKIP_CREATION:task-deploy = '1'
+SSTATE_SKIP_CREATION:task-deploy = True
 
 do_deploy() {
 	install -d ${DEPLOYDIR}
